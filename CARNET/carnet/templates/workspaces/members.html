@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Members · {{ ws['name'] }}{% endblock %}
+{% block content %}
+<a class="muted" href="{{ url_for('workspaces.view', workspace_id=ws['id']) }}">&larr; Back to {{ ws['name'] }}</a>
+<h1>Members &amp; sharing</h1>
+
+<div class="card">
+  <table class="members">
+    <thead><tr><th>User</th><th>Role</th><th></th></tr></thead>
+    <tbody>
+      {% for m in members %}
+        <tr>
+          <td>{{ m['username'] }}{% if m['id'] == g.user['id'] %} <span class="muted">(you)</span>{% endif %}</td>
+          <td>
+            {% if is_owner %}
+              <form method="post" action="{{ url_for('workspaces.change_role', workspace_id=ws['id'], user_id=m['id']) }}" class="inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="role" onchange="this.form.submit()">
+                  {% for r in roles %}<option {{ 'selected' if r == m['role'] }}>{{ r }}</option>{% endfor %}
+                </select>
+              </form>
+            {% else %}
+              <span class="badge {{ m['role'] }}">{{ m['role'] }}</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if is_owner or m['id'] == g.user['id'] %}
+              <form method="post" action="{{ url_for('workspaces.remove_member', workspace_id=ws['id'], user_id=m['id']) }}" class="inline"
+                    data-confirm="{{ 'Leave this workspace?' if m['id'] == g.user['id'] else 'Remove ' ~ m['username'] ~ '?' }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="link danger small">{{ 'Leave' if m['id'] == g.user['id'] else 'Remove' }}</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if is_owner %}
+<div class="card">
+  <h2>Invite someone</h2>
+  <form method="post" action="{{ url_for('workspaces.add_member', workspace_id=ws['id']) }}" class="row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input name="username" placeholder="Their CARNET username" required>
+    <select name="role">
+      {% for r in roles %}<option {{ 'selected' if r == 'editor' }}>{{ r }}</option>{% endfor %}
+    </select>
+    <button class="primary">Add</button>
+  </form>
+  <p class="muted small"><b>Viewer</b> can read. <b>Editor</b> can also add and change tasks and notes. <b>Owner</b> can also manage members.</p>
+</div>
+
+<div class="card">
+  <h2>Rename workspace</h2>
+  <form method="post" action="{{ url_for('workspaces.rename', workspace_id=ws['id']) }}" class="row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input name="name" value="{{ ws['name'] }}" required maxlength="60">
+    <button>Save</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

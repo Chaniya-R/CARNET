@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Workspaces{% endblock %}
+{% block content %}
+<h1>Your workspaces</h1>
+
+<div class="grid">
+  {% for ws in workspaces %}
+    <a class="card ws-card" href="{{ url_for('workspaces.view', workspace_id=ws['id']) }}">
+      <div class="ws-head">
+        <h2>{{ ws['name'] }}</h2>
+        <span class="badge {{ ws['role'] }}">{{ 'private' if ws['is_personal'] else ws['role'] }}</span>
+      </div>
+      <p class="muted">
+        {{ ws['open_tasks'] }} open task{{ '' if ws['open_tasks'] == 1 else 's' }} ·
+        {{ ws['notes'] }} note{{ '' if ws['notes'] == 1 else 's' }}
+        {% if not ws['is_personal'] %} · {{ ws['members'] }} member{{ '' if ws['members'] == 1 else 's' }}{% endif %}
+      </p>
+    </a>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <h2>New shared workspace</h2>
+  <form method="post" action="{{ url_for('workspaces.create') }}" class="row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input name="name" placeholder="e.g. CS 136 study group" required maxlength="60">
+    <button class="primary">Create</button>
+  </form>
+</div>
+{% endblock %}
