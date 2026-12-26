@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit task' if task else 'New task' }}{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>{{ 'Edit task' if task else 'New task' }}</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Title <input name="title" required maxlength="120" value="{{ request.form.get('title') or (task['title'] if task else '') }}"></label>
+    <label>Course <input name="course" placeholder="e.g. CS 136" value="{{ request.form.get('course') or (task['course'] if task else '') }}"></label>
+    <label>Due date <input type="date" name="due_date" value="{{ request.form.get('due_date') or (task['due_date'] if task and task['due_date'] else '') }}"></label>
+    <label>Details <textarea name="description" rows="4">{{ request.form.get('description') or (task['description'] if task else '') }}</textarea></label>
+    <div class="row">
+      <button class="primary">Save</button>
+      <a href="{{ url_for('workspaces.view', workspace_id=workspace_id) }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
